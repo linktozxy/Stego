@@ -1,0 +1,20 @@
+{
+  "name": "web-screenshot-tool",
+  "version": "1.0.0",
+  "description": "工业项目数据提交前的网页截图工具，支持长页面自动滚动截图并拼接",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 8080"
+  },
+  "keywords": [
+    "screenshot",
+    "web-capture",
+    "compliance",
+    "dom-to-image"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dom-to-image-more": "^3.4.0"
+  }
+}
