@@ -1,0 +1,17 @@
+```
+# Dependencies
+node_modules/
+# Package lock
+package-lock.json
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+# Environment
+.env
+.env.local
+.env.
+# Editors
+.vscode/
+.idea/
+```

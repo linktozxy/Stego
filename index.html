@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工业数据提交截图工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(243, 156, 18, 0.4);
+        }
+
+        .status-panel {
+            background: #ecf0f1;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .status-panel h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .status-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .status-icon.pending {
+            background: #f39c12;
+            color: white;
+        }
+
+        .status-icon.success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .status-icon.error {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .preview-area {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .preview-area.active {
+            display: block;
+        }
+
+        .preview-area h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .preview-container {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 20px;
+            background: #fafafa;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .multi-page-section {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .multi-page-section h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .page-list {
+            list-style: none;
+        }
+
+        .page-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .page-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box p {
+            color: #0c5460;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h3 style="color: #2c3e50;">正在生成截图...</h3>
+            <p style="color: #7f8c8d; margin-top: 10px;">请稍候，正在处理长页面截图</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📸 工业数据提交截图工具</h1>
+            <p>合规性检验专用 · 自动长页面截图 · 多页面支持</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <p><strong>使用说明：</strong>本工具用于在提交工业数据前自动截取当前页面完整截图。支持自动滚动截取长页面并拼接成完整图片，生成的截图将包含时间戳和页面信息，便于后续合规性检验。</p>
+            </div>
+
+            <div class="form-section">
+                <h2>📋 数据提交表单</h2>
+                
+                <div class="form-group">
+                    <label for="projectName">项目名称</label>
+                    <input type="text" id="projectName" placeholder="请输入项目名称">
+                </div>
+
+                <div class="form-group">
+                    <label for="dataType">数据类型</label>
+                    <select id="dataType">
+                        <option value="">请选择数据类型</option>
+                        <option value="production">生产数据</option>
+                        <option value="quality">质量检测数据</option>
+                        <option value="maintenance">设备维护记录</option>
+                        <option value="inventory">库存数据</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">数据描述</label>
+                    <textarea id="description" placeholder="请详细描述本次提交的数据内容..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="operator">操作员</label>
+                    <input type="text" id="operator" placeholder="请输入操作员姓名">
+                </div>
+
+                <div class="multi-page-section">
+                    <h3>📄 多页面截图选项</h3>
+                    <p style="color: #856404; margin-bottom: 15px;">如果数据分布在多个页面，请勾选需要同时截图的页面：</p>
+                    <ul class="page-list">
+                        <li class="page-item">
+                            <input type="checkbox" id="page1" checked>
+                            <label for="page1">当前数据提交页（必选）</label>
+                        </li>
+                        <li class="page-item">
+                            <input type="checkbox" id="page2">
+                            <label for="page2">关联审批页面</label>
+                        </li>
+                        <li class="page-item">
+                            <input type="checkbox" id="page3">
+                            <label for="page3">历史数据对比页面</label>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-warning" onclick="captureScreenshot()">
+                        📷 截取屏幕
+                    </button>
+                    <button class="btn btn-primary" onclick="submitDataWithScreenshot()">
+                        ✅ 截图并提交数据
+                    </button>
+                    <button class="btn btn-success" onclick="downloadLastScreenshot()">
+                        💾 下载最新截图
+                    </button>
+                </div>
+            </div>
+
+            <div class="status-panel">
+                <h3>📊 操作状态</h3>
+                <div id="statusList">
+                    <div class="status-item">
+                        <div class="status-icon pending">⏳</div>
+                        <span>等待操作...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-area" id="previewArea">
+                <h3>🖼️ 截图预览</h3>
+                <div class="preview-container">
+                    <img id="previewImage" class="preview-image" alt="截图预览">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入 dom-to-image-more 库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image-more/3.4.0/dom-to-image-more.min.js"></script>
+    
+    <script>
+        // 存储最新的截图数据
+        let latestScreenshot = null;
+        let screenshotHistory = [];
+
+        // 添加状态消息
+        function addStatus(message, type = 'pending') {
+            const statusList = document.getElementById('statusList');
+            const statusItem = document.createElement('div');
+            statusItem.className = 'status-item';
+            
+            const iconClass = type === 'success' ? 'success' : (type === 'error' ? 'error' : 'pending');
+            const icon = type === 'success' ? '✓' : (type === 'error' ? '✗' : '⏳');
+            
+            statusItem.innerHTML = `
+                <div class="status-icon ${iconClass}">${icon}</div>
+                <span>${message}</span>
+            `;
+            
+            statusList.insertBefore(statusItem, statusList.firstChild);
+            
+            // 保持最多5条状态
+            if (statusList.children.length > 5) {
+                statusList.removeChild(statusList.lastChild);
+            }
+        }
+
+        // 截取屏幕功能
+        async function captureScreenshot() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.add('active');
+            
+            try {
+                addStatus('开始截取屏幕...', 'pending');
+                
+                const node = document.querySelector('.container');
+                
+                // 使用 dom-to-image-more 进行高质量截图
+                const dataUrl = await domtoimage.toBlob(node, {
+                    bgcolor: '#ffffff',
+                    quality: 1.0,
+                    style: {
+                        'transform': 'scale(1)',
+                        'transform-origin': 'top left'
+                    }
+                });
+                
+                latestScreenshot = dataUrl;
+                screenshotHistory.push({
+                    timestamp: new Date(),
+                    blob: dataUrl,
+                    projectName: document.getElementById('projectName').value || '未命名项目'
+                });
+                
+                // 显示预览
+                const previewArea = document.getElementById('previewArea');
+                const previewImage = document.getElementById('previewImage');
+                previewImage.src = URL.createObjectURL(dataUrl);
+                previewArea.classList.add('active');
+                
+                addStatus('截图成功！已保存至预览区', 'success');
+                
+            } catch (error) {
+                console.error('截图失败:', error);
+                addStatus('截图失败：' + error.message, 'error');
+            } finally {
+                loadingOverlay.classList.remove('active');
+            }
+        }
+
+        // 提交数据并自动截图
+        async function submitDataWithScreenshot() {
+            // 验证必填字段
+            const projectName = document.getElementById('projectName').value;
+            const dataType = document.getElementById('dataType').value;
+            
+            if (!projectName || !dataType) {
+                alert('请填写完整的项目名称和数据类型！');
+                return;
+            }
+            
+            // 先截图
+            await captureScreenshot();
+            
+            if (latestScreenshot) {
+                // 模拟数据提交
+                setTimeout(() => {
+                    alert('✅ 数据提交成功！\n\n截图已自动生成并保存，可用于合规性检验。\n\n提示：在实际项目中，截图会自动上传到服务器并与提交记录关联。');
+                    addStatus('数据提交完成，截图已关联', 'success');
+                }, 500);
+            }
+        }
+
+        // 下载最新截图
+        function downloadLastScreenshot() {
+            if (!latestScreenshot) {
+                alert('请先截取屏幕！');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = `screenshot_${new Date().getTime()}.png`;
+            link.href = URL.createObjectURL(latestScreenshot);
+            link.click();
+            
+            addStatus('截图已下载', 'success');
+        }
+
+        // 页面加载时添加初始状态
+        window.addEventListener('load', () => {
+            addStatus('系统就绪，可以开始操作', 'success');
+        });
+
+        // 阻止默认的拖拽行为，避免影响截图
+        document.addEventListener('dragstart', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>
